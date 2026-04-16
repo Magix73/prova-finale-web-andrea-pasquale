@@ -42,12 +42,24 @@ const expenseTableBody = document.getElementById('expenseTableBody');
 const expenseCardsContainer = document.getElementById('expenseCardsContainer');
 const emptyState = document.getElementById('emptyState');
 
+const movementTypeInput = document.getElementById('movementType');
+
+const totalIncomesElement = document.getElementById('totalIncomes');
+const totalIncomesCountElement = document.getElementById('totalIncomesCount');
+const balanceElement = document.getElementById('balance');
+
+const incomeTableBody = document.getElementById('incomeTableBody');
+const incomeCardsContainer = document.getElementById('incomeCardsContainer');
+const incomeEmptyState = document.getElementById('incomeEmptyState');
+
 /* ==============================
    SEZIONE 2 - DATI APPLICAZIONE
    Array principale che contiene tutte le spese.
    Se localStorage contiene dati salvati, li carichiamo.
    ============================== */
 let expenses = JSON.parse(localStorage.getItem('expensesDashboard')) || [];
+
+let incomes = JSON.parse(localStorage.getItem('incomesDashboard')) || [];
 
 /* ==============================
    SEZIONE 3 - FUNZIONI UTILI
@@ -102,6 +114,7 @@ function getCategoryClass(category) {
  */
 function saveToLocalStorage() {
   localStorage.setItem('expensesDashboard', JSON.stringify(expenses));
+  localStorage.setItem('incomesDashboard', JSON.stringify(incomes));
 }
 
 /**
@@ -177,6 +190,9 @@ function resetForm() {
   formModeBadge.textContent = 'Inserimento';
   formModeBadge.className = 'badge text-bg-primary';
   cancelEditButton.classList.add('d-none');
+  expenseForm.reset();
+  expenseIdInput.value = '';
+  movementTypeInput.value = 'expense';
 
   [descriptionInput, amountInput, categoryInput, dateInput].forEach((field) => {
     field.classList.remove('is-invalid');
@@ -190,8 +206,9 @@ function resetForm() {
  * @param {number} id - identificatore della spesa da modificare
  */
 function editExpense(id) {
-  const expenseToEdit = expenses.find((expense) => expense.id === id);
-
+const expenseToEdit =
+  expenses.find((expense) => expense.id === id) ||
+  incomes.find((income) => income.id === id);
   if (!expenseToEdit) {
     showAlert('Spesa non trovata.', 'danger');
     return;
@@ -202,6 +219,7 @@ function editExpense(id) {
   amountInput.value = expenseToEdit.amount;
   categoryInput.value = expenseToEdit.category;
   dateInput.value = expenseToEdit.date;
+  movementTypeInput.value = expenseToEdit.type || 'expense';
 
   submitButton.textContent = 'Salva modifica';
   formModeBadge.textContent = 'Modifica';
@@ -225,7 +243,7 @@ function deleteExpense(id) {
         return;
     }
   expenses = expenses.filter((expense) => expense.id !== id);
-  saveToLocalStorage();
+  incomes = incomes.filter((income) => income.id !== id);  saveToLocalStorage();
   renderAll();
   showAlert('Spesa eliminata correttamente.', 'warning');
   dashboardStatus.textContent = 'Eliminazione completata';
@@ -286,6 +304,9 @@ function getFilteredExpenses() {
  */
 function renderSummary() {
   const totalAmount = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const totalIncomes = incomes.reduce((sum, income) => sum + income.amount, 0);
+  const balance = totalIncomes - totalAmount;
+
   const highestExpense = expenses.length > 0
     ? Math.max(...expenses.map((expense) => expense.amount))
     : 0;
@@ -293,6 +314,10 @@ function renderSummary() {
   totalAmountElement.textContent = formatCurrency(totalAmount);
   totalExpensesElement.textContent = expenses.length;
   highestExpenseElement.textContent = formatCurrency(highestExpense);
+
+  totalIncomesElement.textContent = formatCurrency(totalIncomes);
+  totalIncomesCountElement.textContent = incomes.length;
+  balanceElement.textContent = formatCurrency(balance);
 }
 
 /* ==============================
@@ -376,6 +401,82 @@ function renderCards(filteredExpenses) {
   `).join('');
 }
 
+function renderIncomeTable() {
+  if (incomes.length === 0) {
+    incomeTableBody.innerHTML = '';
+    return;
+  }
+
+  incomeTableBody.innerHTML = incomes.map((income) => `
+    <tr>
+      <td class="fw-semibold">${income.description}</td>
+      <td>
+        <span class="category-badge ${getCategoryClass(income.category)}">
+          ${income.category}
+        </span>
+      </td>
+      <td>${formatDate(income.date)}</td>
+      <td class="text-end text-success fw-bold">${formatCurrency(income.amount)}</td>
+      <td class="text-center">
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <button
+            class="btn btn-sm btn-outline-primary action-btn"
+            onclick="editExpense(${income.id})"
+          >
+            Modifica
+          </button>
+          <button
+            class="btn btn-sm btn-outline-danger action-btn"
+            onclick="deleteExpense(${income.id})"
+          >
+            Elimina
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderIncomeCards() {
+  if (incomes.length === 0) {
+    incomeCardsContainer.innerHTML = '';
+    return;
+  }
+
+  incomeCardsContainer.innerHTML = incomes.map((income) => `
+    <article class="expense-mobile-card">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <h3 class="h6 mb-1">${income.description}</h3>
+          <span class="category-badge ${getCategoryClass(income.category)}">
+            ${income.category}
+          </span>
+        </div>
+        <div class="text-end text-success fw-bold">${formatCurrency(income.amount)}</div>
+      </div>
+
+      <p class="mb-3 text-muted small">Data: ${formatDate(income.date)}</p>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary flex-fill" onclick="editExpense(${income.id})">
+          Modifica
+        </button>
+        <button class="btn btn-sm btn-outline-danger flex-fill" onclick="deleteExpense(${income.id})">
+          Elimina
+        </button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderIncomeEmptyState() {
+  if (incomes.length === 0) {
+    incomeEmptyState.classList.remove('d-none');
+  } else {
+    incomeEmptyState.classList.add('d-none');
+  }
+}
+
 /**
  * Aggiorna lo stato visivo quando non ci sono risultati.
  * @param {Array} filteredExpenses
@@ -408,6 +509,10 @@ function renderAll() {
   renderCards(filteredExpenses);
   renderEmptyState(filteredExpenses);
   renderVisibleCount(filteredExpenses);
+
+  renderIncomeTable();
+  renderIncomeCards();
+  renderIncomeEmptyState();
 }
 
 /* ==============================
@@ -427,27 +532,42 @@ expenseForm.addEventListener('submit', (event) => {
   }
 
   const expenseData = {
-    id: expenseIdInput.value ? Number(expenseIdInput.value) : Date.now(),
-    description: descriptionInput.value.trim(),
-    amount: Number(amountInput.value),
-    category: categoryInput.value,
-    date: dateInput.value
-  };
+  id: expenseIdInput.value ? Number(expenseIdInput.value) : Date.now(),
+  description: descriptionInput.value.trim(),
+  amount: Number(amountInput.value),
+  category: categoryInput.value,
+  date: dateInput.value,
+  type: movementTypeInput.value
+};
 
   // Se esiste già un id, siamo in modalità modifica.
   if (expenseIdInput.value) {
-    expenses = expenses.map((expense) =>
-      expense.id === expenseData.id ? expenseData : expense
-    );
+  // Prima rimuoviamo l'elemento sia dalle spese sia dalle entrate
+  expenses = expenses.filter((expense) => expense.id !== expenseData.id);
+  incomes = incomes.filter((income) => income.id !== expenseData.id);
 
+  // Poi lo reinseriamo nel contenitore corretto in base al tipo selezionato
+  if (expenseData.type === 'expense') {
+    expenses.push(expenseData);
     showAlert('Spesa modificata con successo.', 'success');
-    dashboardStatus.textContent = 'Modifica salvata';
+    dashboardStatus.textContent = 'Modifica spesa salvata';
   } else {
-    // Altrimenti aggiungiamo una nuova spesa.
+    incomes.push(expenseData);
+    showAlert('Entrata modificata con successo.', 'success');
+    dashboardStatus.textContent = 'Modifica entrata salvata';
+  }
+} else {
+  // Nuovo inserimento
+  if (expenseData.type === 'expense') {
     expenses.push(expenseData);
     showAlert('Nuova spesa aggiunta correttamente.', 'success');
     dashboardStatus.textContent = 'Nuova spesa inserita';
+  } else {
+    incomes.push(expenseData);
+    showAlert('Nuova entrata aggiunta correttamente.', 'success');
+    dashboardStatus.textContent = 'Nuova entrata inserita';
   }
+}
 
   saveToLocalStorage();
   renderAll();
