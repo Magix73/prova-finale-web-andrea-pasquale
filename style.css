@@ -1,0 +1,193 @@
+/* =====================================================
+   STYLE.CSS
+   Foglio di stile personalizzato della dashboard spese
+   Qui aggiungiamo una grafica più curata oltre Bootstrap.
+   ===================================================== */
+
+/* Variabili CSS utili per mantenere colori e spaziature coerenti */
+:root {
+  --bg-page: #f5f7fb;
+  --card-bg: #ffffff;
+  --primary-soft: #e8f0ff;
+  --primary-border: #cddcff;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --success-soft: #e9fff2;
+  --danger-soft: #fff1f1;
+  --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --radius-lg: 1.1rem;
+}
+
+/* Stile generale del body */
+body {
+  background: linear-gradient(180deg, #f8fbff 0%, var(--bg-page) 100%);
+  color: var(--text-main);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Header iniziale della pagina */
+.hero-section {
+  background:
+    radial-gradient(circle at top right, rgba(13, 110, 253, 0.12), transparent 25%),
+    radial-gradient(circle at top left, rgba(111, 66, 193, 0.10), transparent 20%);
+}
+
+.hero-eyebrow {
+  letter-spacing: 0.08em;
+  color: #0d6efd;
+}
+
+/* Card badge dell'header */
+.hero-badge-card {
+  min-width: 180px;
+  background-color: var(--card-bg);
+  border: 1px solid rgba(13, 110, 253, 0.12);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Card personalizzate */
+.custom-card {
+  background-color: var(--card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Piccolo effetto hover per rendere l'interfaccia più piacevole */
+.custom-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.10);
+}
+
+/* Box del riepilogo */
+.summary-box {
+  background-color: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+}
+
+.total-box {
+  background: linear-gradient(135deg, var(--primary-soft), #f4f7ff);
+  border-color: var(--primary-border);
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.summary-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+/* Miglioramento estetico della tabella */
+.custom-table thead th {
+  background-color: #f8fafc;
+  color: #374151;
+  font-size: 0.92rem;
+  border-bottom-width: 1px;
+}
+
+.custom-table tbody tr {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.custom-table tbody tr:hover {
+  background-color: #f8fbff;
+}
+
+/* Badge categoria */
+.category-badge {
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.5rem 0.75rem;
+  display: inline-block;
+}
+
+.category-casa {
+  background-color: #e9f5ff;
+  color: #0c63e4;
+}
+
+.category-cibo {
+  background-color: #fff7e8;
+  color: #b26a00;
+}
+
+.category-trasporti {
+  background-color: #eefbf2;
+  color: #198754;
+}
+
+.category-tempo-libero {
+  background-color: #f3ebff;
+  color: #6f42c1;
+}
+
+.category-salute {
+  background-color: #fff0f5;
+  color: #d63384;
+}
+
+.category-altro {
+  background-color: #f1f3f5;
+  color: #495057;
+}
+
+/* Stato vuoto */
+.empty-state {
+  border: 2px dashed #dbe3ee;
+  border-radius: 1rem;
+  background-color: #fbfdff;
+}
+
+.empty-icon {
+  font-size: 2.4rem;
+}
+
+/* Card mobile per la visualizzazione delle spese */
+.expense-mobile-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  padding: 1rem;
+  background-color: #ffffff;
+  margin-bottom: 1rem;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+.expense-mobile-card:last-child {
+  margin-bottom: 0;
+}
+
+/* Importo evidenziato */
+.amount-highlight {
+  font-weight: 700;
+  color: #0d6efd;
+}
+
+/* Pulsanti azione */
+.action-btn {
+  min-width: 86px;
+}
+
+/* Miglioriamo il focus dei campi per accessibilità e feedback visivo */
+.form-control:focus,
+.form-select:focus {
+  border-color: #9ec5fe;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+/* Stile responsivo aggiuntivo */
+@media (max-width: 767.98px) {
+  .hero-section {
+    text-align: left;
+  }
+
+  .summary-value {
+    font-size: 1.25rem;
+  }
+}

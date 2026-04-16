@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Spese Personali</title>
+
+  <!-- Bootstrap 5.3 via CDN -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <!-- File CSS personalizzato -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ========================= -->
+  <!-- HEADER DELLA PAGINA       -->
+  <!-- ========================= -->
+  <header class="hero-section py-4 py-md-5">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <p class="text-uppercase small fw-semibold mb-2 hero-eyebrow">Progetto finale</p>
+          <h1 class="display-6 fw-bold mb-2">Dashboard web per la gestione delle spese personali</h1>
+          <p class="mb-0 text-secondary-emphasis">
+            Registra, modifica, filtra e controlla tutte le tue spese in una sola pagina.
+          </p>
+        </div>
+        <div class="hero-badge-card p-3 text-center">
+          <span class="d-block small text-muted">Stato dashboard</span>
+          <strong id="dashboardStatus">Pronta all'uso</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================= -->
+  <!-- CONTENUTO PRINCIPALE      -->
+  <!-- ========================= -->
+  <main class="pb-5">
+    <div class="container">
+      <div class="row g-4">
+        <!-- ======================================= -->
+        <!-- SEZIONE SINISTRA: FORM E RIEPILOGO       -->
+        <!-- ======================================= -->
+        <div class="col-12 col-lg-4">
+          <!-- FORM DI INSERIMENTO SPESA -->
+          <section class="card custom-card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 mb-0">Nuova spesa</h2>
+                <span class="badge text-bg-primary" id="formModeBadge">Inserimento</span>
+              </div>
+
+              <!-- Alert dinamico per messaggi di successo/errore -->
+              <div id="formAlertContainer"></div>
+
+              <!--
+                Form principale.
+                Verrà usato sia per aggiungere una nuova spesa,
+                sia per modificare una spesa esistente.
+              -->
+              <form id="expenseForm" novalidate>
+                <input type="hidden" id="expenseId" />
+
+                <div class="mb-3">
+                  <label for="description" class="form-label">Descrizione</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="description"
+                    placeholder="Es. Spesa supermercato"
+                    required
+                  />
+                  <div class="invalid-feedback">Inserisci una descrizione valida.</div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="amount" class="form-label">Importo (€)</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="amount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Es. 45.90"
+                    required
+                  />
+                  <div class="invalid-feedback">L'importo deve essere maggiore di 0.</div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="category" class="form-label">Categoria</label>
+                  <select class="form-select" id="category" required>
+                    <option value="">Seleziona una categoria</option>
+                    <option value="Casa">Casa</option>
+                    <option value="Cibo">Cibo</option>
+                    <option value="Trasporti">Trasporti</option>
+                    <option value="Tempo libero">Tempo libero</option>
+                    <option value="Salute">Salute</option>
+                    <option value="Altro">Altro</option>
+                  </select>
+                  <div class="invalid-feedback">Seleziona una categoria.</div>
+                </div>
+
+                <div class="mb-4">
+                  <label for="date" class="form-label">Data</label>
+                  <input type="date" class="form-control" id="date" required />
+                  <div class="invalid-feedback">Seleziona una data.</div>
+                </div>
+
+                <div class="d-grid gap-2 d-sm-flex">
+                  <button type="submit" class="btn btn-primary flex-fill" id="submitButton">
+                    Aggiungi spesa
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary d-none" id="cancelEditButton">
+                    Annulla modifica
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- RIEPILOGO GENERALE -->
+          <section class="card custom-card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h2 class="h4 mb-4">Riepilogo generale</h2>
+
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="summary-box total-box p-3">
+                    <span class="summary-label">Totale complessivo</span>
+                    <strong class="summary-value" id="totalAmount">€ 0,00</strong>
+                  </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-12">
+                  <div class="summary-box p-3">
+                    <span class="summary-label">Numero spese</span>
+                    <strong class="summary-value" id="totalExpenses">0</strong>
+                  </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-12">
+                  <div class="summary-box p-3">
+                    <span class="summary-label">Spesa più alta</span>
+                    <strong class="summary-value" id="highestExpense">€ 0,00</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ======================================= -->
+        <!-- SEZIONE DESTRA: FILTRI E LISTA SPESE     -->
+        <!-- ======================================= -->
+        <div class="col-12 col-lg-8">
+          <!-- FILTRI E RICERCA -->
+          <section class="card custom-card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <h2 class="h4 mb-0">Filtri e ricerca</h2>
+                <span class="text-muted small">I risultati si aggiornano in tempo reale</span>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-5">
+                  <label for="searchInput" class="form-label">Cerca per descrizione</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="searchInput"
+                    placeholder="Es. benzina, affitto, farmacia"
+                  />
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="filterCategory" class="form-label">Filtra per categoria</label>
+                  <select class="form-select" id="filterCategory">
+                    <option value="Tutte">Tutte le categorie</option>
+                    <option value="Casa">Casa</option>
+                    <option value="Cibo">Cibo</option>
+                    <option value="Trasporti">Trasporti</option>
+                    <option value="Tempo libero">Tempo libero</option>
+                    <option value="Salute">Salute</option>
+                    <option value="Altro">Altro</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-3">
+                  <label for="sortBy" class="form-label">Ordina per</label>
+                  <select class="form-select" id="sortBy">
+                    <option value="date-desc">Data più recente</option>
+                    <option value="date-asc">Data più vecchia</option>
+                    <option value="amount-desc">Importo decrescente</option>
+                    <option value="amount-asc">Importo crescente</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- LISTA DELLE SPESE -->
+          <section class="card custom-card shadow-sm border-0">
+            <div class="card-body p-4">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <h2 class="h4 mb-0">Spese registrate</h2>
+                <span class="badge text-bg-light border text-dark" id="visibleCountBadge">0 risultati</span>
+              </div>
+
+              <!-- Contenitore tabella per desktop -->
+              <div class="table-responsive d-none d-md-block">
+                <table class="table align-middle custom-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Descrizione</th>
+                      <th>Categoria</th>
+                      <th>Data</th>
+                      <th class="text-end">Importo</th>
+                      <th class="text-center">Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expenseTableBody">
+                    <!-- Righe generate dinamicamente con JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Contenitore card per mobile -->
+              <div class="d-block d-md-none" id="expenseCardsContainer">
+                <!-- Card generate dinamicamente con JavaScript -->
+              </div>
+
+              <!-- Messaggio mostrato quando non ci sono spese -->
+              <div id="emptyState" class="empty-state text-center py-5 d-none">
+                <div class="empty-icon mb-3">💸</div>
+                <h3 class="h5">Nessuna spesa trovata</h3>
+                <p class="text-muted mb-0">
+                  Aggiungi una nuova spesa oppure modifica i filtri di ricerca.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bootstrap JS Bundle -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- File JavaScript principale -->
+  <script src="script.js"></script>
+</body>
+</html>
